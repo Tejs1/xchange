@@ -338,9 +338,16 @@ function App() {
 
   useEffect(() => {
     fetchRates();
-    const interval = setInterval(() => fetchRates(false), 15000);
-    return () => clearInterval(interval);
   }, [fetchRates]);
+
+  // Schedule next fetch so it lands ~5s after the backend's 20s cache expires.
+  useEffect(() => {
+    if (!lastUpdate) return;
+    const ageMs = Date.now() - lastUpdate.getTime();
+    const delayMs = Math.max(1000, 25000 - ageMs);
+    const id = setTimeout(() => fetchRates(false), delayMs);
+    return () => clearTimeout(id);
+  }, [lastUpdate, fetchRates]);
 
   useEffect(() => {
     if (!lastUpdate) return;

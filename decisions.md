@@ -103,18 +103,6 @@ After each insert, rows beyond the most recent 100 per base are deleted, so the 
 
 ---
 
-## What Changed From Earlier Drafts
-
-| Aspect           | Earlier draft                        | Current                                  |
-|------------------|--------------------------------------|------------------------------------------|
-| Storage          | SQLite                               | Neon Postgres (serverless)               |
-| Refresh model    | Background timer every 20 s          | Lazy: refresh on request when stale      |
-| Multi-base       | Refresh each base separately         | Always fetch USD, derive others via cross-rates |
-| Budget tracking  | `api_usage` table + `/api/budget`    | Cut — implicit via `STALE_THRESHOLD`     |
-| User intent      | Cookie + intent scoring              | Cut — everyone gets the same cache       |
-
----
-
 ## Cut To Ship
 
 - ❌ Background refresh worker (would burn budget while idle; Render free tier sleeps anyway)

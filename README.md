@@ -49,18 +49,21 @@ Returns current exchange rates with freshness metadata.
 **Response:**
 ```json
 {
+  "base": "USD",
   "rates": {
     "EUR": 0.9234,
     "GBP": 0.7891,
-    ...
+    "...": "..."
   },
-  "timestamp": "2024-01-15T10:30:00",
-  "source": "exchangerate-api",
-  "cached": false,
+  "timestamp": "2026-05-24T10:30:00.000Z",
+  "source": "open.er-api.com",
   "age_seconds": 0,
-  "freshness": "fresh"
+  "freshness": "fresh",
+  "cached": false
 }
 ```
+
+`source` is one of `"open.er-api.com"` or `"frankfurter"`. `freshness` is one of `"fresh"` (< 20s), `"stale"` (20s–2min, upstream failing), `"very_stale"` (> 2min, upstream failing).
 
 ### GET /api/health
 Health check endpoint. Reports DB connectivity and cache age.

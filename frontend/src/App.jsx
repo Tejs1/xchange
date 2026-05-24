@@ -155,6 +155,23 @@ const SparkleIcon = () => (
   </svg>
 );
 
+const SearchIcon = () => (
+  <svg
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
+    <title>Search</title>
+    <circle cx="7" cy="7" r="5" />
+    <path d="M14 14l-3.5-3.5" />
+  </svg>
+);
+
 function App() {
   const [rates, setRates] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -169,6 +186,7 @@ function App() {
   );
   const [expandedAll, setExpandedAll] = useState(false);
   const [ageSeconds, setAgeSeconds] = useState(0);
+  const [searchQuery, setSearchQuery] = useState("");
 
   // Dev mode state
   const [devMode, setDevMode] = useState("free");
@@ -431,6 +449,24 @@ function App() {
       .sort(([a], [b]) => a.localeCompare(b));
   };
 
+  const getSearchResults = () => {
+    if (!rates) return [];
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return [];
+    return Object.entries(rates)
+      .filter(([code]) => code !== baseCurrency)
+      .filter(([code]) => {
+        const name = CURRENCY_DATA[code]?.name ?? "";
+        return (
+          code.toLowerCase().includes(q) || name.toLowerCase().includes(q)
+        );
+      })
+      .sort(([a], [b]) => a.localeCompare(b));
+  };
+
+  const isSearching = searchQuery.trim().length > 0;
+  const searchResults = isSearching ? getSearchResults() : [];
+
   const freshnessDisplay = getFreshnessDisplay();
 
   return (
@@ -589,6 +625,71 @@ function App() {
         {/* Rates Display */}
         {rates && (
           <>
+            {/* Search */}
+            <div className="search-bar">
+              <span className="search-icon">
+                <SearchIcon />
+              </span>
+              <input
+                type="text"
+                className="search-input"
+                placeholder="Search currencies (e.g. JPY, yen, dollar)"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search currencies"
+              />
+              {isSearching && (
+                <button
+                  type="button"
+                  className="search-clear"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            {isSearching ? (
+              <section className="rates-section">
+                <div className="section-header">
+                  <h2 className="section-title">Search Results</h2>
+                  <span className="section-count">
+                    {searchResults.length}{" "}
+                    {searchResults.length === 1 ? "match" : "matches"}
+                  </span>
+                </div>
+
+                {searchResults.length > 0 ? (
+                  <div className="rates-grid">
+                    {searchResults.map(([code, rate]) => (
+                      <button
+                        type="button"
+                        key={code}
+                        className="rate-card"
+                        onClick={() => handleCurrencyClick(code)}
+                      >
+                        <div className="rate-card-header">
+                          <span className="currency-code">{code}</span>
+                          <span className="currency-flag">
+                            {CURRENCY_DATA[code]?.flag || "🏳️"}
+                          </span>
+                        </div>
+                        <div className="rate-value">{formatRate(rate)}</div>
+                        <div className="rate-label">
+                          {CURRENCY_DATA[code]?.name || code}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="search-empty">
+                    No currencies match &ldquo;{searchQuery.trim()}&rdquo;
+                  </div>
+                )}
+              </section>
+            ) : (
+              <>
             {/* Popular Currencies */}
             <section className="rates-section">
               <div className="section-header">
@@ -663,6 +764,8 @@ function App() {
                   </div>
                 </div>
               </details>
+            )}
+              </>
             )}
 
             {/* Source Info */}

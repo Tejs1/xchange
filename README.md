@@ -1,6 +1,6 @@
 # XChange - Currency Exchange Rate Aggregator
 
-A reliable currency exchange rate service for free-tier users, built with FastAPI and React.
+A reliable currency exchange rate service for free-tier users, built with Node.js/Express and React.
 
 ## Initial Thought Process
 
@@ -22,10 +22,8 @@ Free users checking rates for travel planning don't need rates that are 5 second
 
 ```bash
 cd backend
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-pip install -r requirements.txt
-python main.py
+npm install
+npm start
 ```
 
 Backend runs at http://localhost:8000
@@ -71,7 +69,7 @@ Health check endpoint for monitoring.
 
 ```
 ┌─────────────┐     ┌─────────────────────────────────────────┐
-│   React     │────▶│  FastAPI Backend                        │
+│   React     │────▶│  Express Backend                        │
 │   Frontend  │     │  ┌─────────────────────────────────┐   │
 └─────────────┘     │  │ /api/rates                       │   │
                     │  │                                  │   │
@@ -92,11 +90,14 @@ Health check endpoint for monitoring.
 
 ## Tech Stack
 
-- **Backend**: Python 3.10+, FastAPI, httpx (async HTTP client)
+- **Backend**: Node.js 18+, Express, Neon PostgreSQL
 - **Frontend**: React 18, Vite
 - **APIs**: ExchangeRate-API (primary), Frankfurter/ECB (fallback)
 
 ## Environment Variables
+
+### Backend
+- `DATABASE_URL`: Neon PostgreSQL connection string
 
 ### Frontend
 - `VITE_API_URL`: Backend URL (default: http://localhost:8000)

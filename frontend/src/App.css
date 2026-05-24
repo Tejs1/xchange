@@ -224,6 +224,12 @@
   opacity: 0;
 }
 
+.btn-refresh .btn-text {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
 /* ========================================
    Main Content
    ======================================== */

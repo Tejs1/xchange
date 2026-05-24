@@ -168,7 +168,7 @@ function App() {
     new Set(POPULAR_CURRENCIES),
   );
   const [expandedAll, setExpandedAll] = useState(false);
-  const [secondsAgo, setSecondsAgo] = useState(0);
+  const [ageSeconds, setAgeSeconds] = useState(0);
 
   // Dev mode state
   const [devMode, setDevMode] = useState("free");
@@ -338,21 +338,17 @@ function App() {
 
   useEffect(() => {
     fetchRates();
-    const interval = setInterval(() => fetchRates(false), 60000);
+    const interval = setInterval(() => fetchRates(false), 15000);
     return () => clearInterval(interval);
   }, [fetchRates]);
 
-  // Update seconds ago every second
   useEffect(() => {
     if (!lastUpdate) return;
-
-    const updateSecondsAgo = () => {
-      setSecondsAgo(Math.floor((Date.now() - lastUpdate.getTime()) / 1000));
-    };
-
-    updateSecondsAgo();
-    const interval = setInterval(updateSecondsAgo, 1000);
-    return () => clearInterval(interval);
+    const tick = () =>
+      setAgeSeconds(Math.floor((Date.now() - lastUpdate.getTime()) / 1000));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
   }, [lastUpdate]);
 
   const handleManualRefresh = () => {
@@ -551,7 +547,7 @@ function App() {
                   <span className="time-value">
                     {formatTimeInTz(lastUpdate, getLocalTimezone())}{" "}
                     {getShortTzName(lastUpdate, getLocalTimezone())} (
-                    {secondsAgo}s ago)
+                    {ageSeconds}s ago)
                   </span>
                 </div>
                 {CURRENCY_DATA[baseCurrency]?.tz &&
